@@ -21,26 +21,26 @@ meant. Until then the app is available through GitHub releases and Obtainium.
 | Requirement | State |
 |---|---|
 | FLOSS licence | GPL-3.0-or-later, with SPDX headers and `LICENSES/`; REUSE-style (`REUSE.toml`). |
-| Public source, builds from it | Yes; `docs/BUILDING.md`; the release APK is byte-identical between CI and a clean local build (`scripts/verify-reproducible.sh`). |
-| Prebuilt binaries | The bundled speech-check model is gone with `feat/vad-download` (downloaded on request, or imported). Left: `gradle/wrapper/gradle-wrapper.jar` (checked against a pinned checksum in `scripts/check.sh`; reviewers may want it deleted in the recipe). Dependencies come from Maven Central and Google Maven, with dependency verification. |
+| Public source, builds from it | Yes; `docs/BUILDING.md`; the release APK is byte-identical between CI and a clean local build (`scripts/verify-reproducible.sh`), and F-Droid's own build matches it. |
+| Prebuilt binaries | The bundled speech-check model is gone since 0.6.0 (downloaded on request, or imported). Left: `gradle/wrapper/gradle-wrapper.jar` (checked against a pinned checksum in `scripts/check.sh`; reviewers may want it deleted in the recipe). Dependencies come from Maven Central and Google Maven, with dependency verification. |
 | Native code | whisper.cpp is a git submodule pinned to tag v1.9.5, one patch applied by `scripts/setup-third-party.sh` (the recipe's `prebuild`); NDK and CMake via sdkmanager (confirmed by the team). |
 | No trackers, ads or Play Services | `verifyNoTrackers` in the build; `verifyNetworkIsolation` fails the build if network code appears anywhere but `ModelDownloader.kt` or if unexpected network permissions are requested. |
 | Downloads of executable code | None. Only model data (MIT) is downloaded, on request, over HTTPS, at a pinned revision with a pinned SHA-256. |
 | Anti-feature NonFreeNet | Not declared. The team said it may apply unless users can load the files from storage: every model and the speech check can be imported from a file. Confirm in the request. |
 | Artwork and fonts | No bitmap or font files in the app's resources. The vector icons for the microphone source and search are Material Design icons (Apache-2.0, annotated in `REUSE.toml`); the microphone glyph (also the launcher and store icon) is the Material "mic" and is annotated Apache-2.0 too (fixed in the same branch). |
-| Donation link | `.github/FUNDING.yml` (branch `chore/funding`, not pushed yet); the recipe has `Donate:`. |
+| Donation link | `.github/FUNDING.yml` (on `main`); the recipe has `Donate:`. |
 | Own application ID | `be.sequr.voicenotes`, from the domain sequr.be. |
-| Fastlane metadata | Title, descriptions, 20 screenshots and `changelogs/<versionCode>.txt` (2 to 7). The release script must add `8.txt` for 0.6.0. Tags are `vX.Y.Z`. |
-| Reproducible build | Recipe has `Binaries` and `AllowedAPKSigningKeys` (the key in `README.md`). **F-Droid's own build of 0.6.0 matches the signed release** (2026-10-29). |
-| Maintained, works as described | Maintained. **Not yet true for the car:** the description says "for the car", and recording from Android Auto is not validated (a fix is on `fix/car-focus-loss`, waiting for a test in the car). Validate before submitting. |
+| Fastlane metadata | Title, descriptions, 20 screenshots and `changelogs/<versionCode>.txt` (2 to 9, one per release; the release script adds the stub). Tags are `vX.Y.Z`. |
+| Reproducible build | Recipe has `Binaries` and `AllowedAPKSigningKeys` (the key in `README.md`). **F-Droid's own build matches the signed release, for 0.6.0 (2026-10-29) and for 0.7.0 (2026-11-03).** |
+| Maintained, works as described | Maintained, and the car is validated: recording from Android Auto was tried in a real car (2026-10-29 to 2026-11-02). The car's head unit takes the audio back right after the Bluetooth microphone opens, so a note carries on with the phone's microphone; since 0.7.0 the app learns that for a device and then starts with the phone's microphone at once. Notes, pause keys and reversing were checked. |
 | Active for three months | **No, until 2027-01-23.** |
 
 ## Before the request is opened
 
-1. Merge `feat/vad-download` and release it (0.6.0); then no binary data is left in the APK.
-2. Validate recording from Android Auto in the car (fix on `fix/car-focus-loss`), so the description is true.
-3. Push `chore/funding` so the donation link can be verified.
-4. Run F-Droid's tools on the recipe, as the guide says. **Done on 2026-10-28 and 29:** `lint`, `readmeta`, `checkupdates` and `build` pass (see *Trying F-Droid's tools*).
+1. ~~Release the speech-check change~~ **Done (0.6.0):** no binary data is left in the APK.
+2. ~~Validate recording from Android Auto in the car~~ **Done (fixes in 0.6.0, Bluetooth memory in 0.7.0).**
+3. ~~Push the donation link file~~ **Done:** `.github/FUNDING.yml` is on `main`.
+4. Run F-Droid's tools on the recipe, as the guide says. **Done on 2026-10-28 and 29 (and the build again for 0.7.0 on 2026-11-03):** `lint`, `readmeta`, `checkupdates` and `build` pass (see *Trying F-Droid's tools*).
 5. Wait for 2027-01-23 (or ask the team whether anything else counts as "proven users").
 
 ## Trying F-Droid's tools (2026-10-28)
@@ -75,8 +75,15 @@ submodule. The build uses OpenJDK 21 and Gradle 8.11.1 (F-Droid removes every ch
   signer 2e17596e…" (the key in `README.md`).
 - **The built APK is byte-identical to our own unsigned 0.6.0 build:** both have SHA-256 `40d95a437ff5e251436e939093a38df9982b1adb287a379d6627eb3b99603da5`
   (6,121,837 bytes), which `scripts/verify-reproducible.sh` also produced twice on a development machine.
-- **Warnings seen:** F-Droid's note that it passes the NDK location the deprecated way (their tooling, 19 times), and Gradle's note that
+- **Warnings seen (0.6.0 run):** F-Droid's note that it passes the NDK location the deprecated way (their tooling, 19 times), and Gradle's note that
   our `releaseCheck` build type is both debuggable and minified (intended: it is only for trying the release configuration on a phone, and Gradle says it then skips the code optimisation; the F-Droid build is the plain release).
+
+### `fdroid build` again for 0.7.0 (2026-11-03): passes, and matches the release
+
+The recipe now lists 0.7.0 (versionCode 9, commit `v0.7.0`). `fdroid build be.sequr.voicenotes:9` ran the same way and took about
+6 minutes in total. F-Droid printed "compared built binary to supplied reference binary successfully" and "supplied reference binary has
+allowed signer 2e17596e…". Its unsigned APK has SHA-256 `5ccc1fdcb5c6dd37c5e9f6cffec1e53c7a42552a846bfc4bbb76b7be5682a78a`
+(6,145,117 bytes), the same as our own unsigned build of the tag, and the signed release has the same zip entries (names, sizes, CRCs).
 
 ## The request (text to post in the fdroiddata submission queue)
 
@@ -92,8 +99,8 @@ submodule. The build uses OpenJDK 21 and Gradle 8.11.1 (F-Droid removes every ch
 > - Binaries: none bundled (the speech-check model used to be; it is now downloaded or imported like the Whisper models).
 > - Build: Gradle with dependency verification; whisper.cpp as a git submodule (`submodules: true`) plus one patch applied by
 >   `scripts/setup-third-party.sh`; NDK 27.2.12479018 and CMake 3.22.1 from sdkmanager.
-> - Reproducible: the release APK is byte-identical between CI and a clean local build; recipe has `Binaries` and
->   `AllowedAPKSigningKeys`.
+> - Reproducible: the release APK is byte-identical between CI and a clean local build, and F-Droid's own build matched the
+>   signed release for 0.6.0 and 0.7.0; recipe has `Binaries` and `AllowedAPKSigningKeys`.
 > - Recipe draft: `docs/fdroid/be.sequr.voicenotes.yml` in the repository.
 > - Quality criteria: active development since 2026-10-23, so I understand the three-month rule; I am opening the request at
 >   the earliest date it is met.

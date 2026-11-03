@@ -14,7 +14,7 @@ WebSite: https://tangled.org/sequr.be/voicenotes
 SourceCode: https://tangled.org/sequr.be/voicenotes
 IssueTracker: https://tangled.org/sequr.be/voicenotes/issues/
 Changelog: https://tangled.org/sequr.be/voicenotes/blob/main/CHANGELOG.md
-Donate: https://ko-fi.com/s4squatch  # also in .github/FUNDING.yml (branch chore/funding), which F-Droid uses to check it
+Donate: https://ko-fi.com/s4squatch  # also in .github/FUNDING.yml, which F-Droid uses to check it
 
 # Speech models are downloaded from huggingface.co only when the user asks, and every model can also be imported from storage
 # (Models screen, "Import a model from a file..."). The team said NonFreeNet may apply unless users can load from storage, so

@@ -18,7 +18,7 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
   build).
 - **Never lose a note.** Audio is saved before transcription; a failed transcription keeps the audio.
 - **Extensible.** Triggers and transcription engines are separate extension points.
-- **Reproducible and verifiable.** Pinned toolchain and dependencies; a clean local build and the CI build of every release (v0.1.0 to v0.5.1) are byte-identical.
+- **Reproducible and verifiable.** Pinned toolchain and dependencies; a clean local build and the CI build of every release (v0.1.0 to v0.7.0) are byte-identical, and F-Droid's own build of v0.6.0 and v0.7.0 matches the signed release.
 
 ## Done
 
@@ -39,18 +39,20 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
 
 ## Next, in order
 
-1. **Publishing, remaining part.** Versions 0.1.0 to 0.5.1 are released (Tangled, GitHub mirror, Obtainium). F-Droid answered the
+1. **Publishing, remaining part.** Versions 0.1.0 to 0.7.0 are released (Tangled, GitHub mirror, Obtainium). F-Droid answered the
    questions ([fdroid/questions-to-fdroid.md](fdroid/questions-to-fdroid.md)): open a Request For Packaging, with everything built
    from source or downloaded by the user. The one bundled binary (the speech-check model) is now downloaded like the Whisper models.
    The policy asks for three months of active development, which the project reaches on 2027-01-23; until then the request waits
-   (readiness checklist and request text: [fdroid/rfp-draft.md](fdroid/rfp-draft.md)). Other things to settle first: validating
-   recording from Android Auto in the car, and trying the recipe with F-Droid's own tools.
+   (readiness checklist and request text: [fdroid/rfp-draft.md](fdroid/rfp-draft.md)). The other conditions are met: recording from
+   Android Auto is validated in a real car, and F-Droid's own tools (`lint`, `readmeta`, `checkupdates`, `build`) pass on the recipe.
 2. **Automated model benchmarking** (design and progress: [BENCHMARK.md](BENCHMARK.md); the decision rule is written down before any result; steps 1 and 2 of 5 are done). A repeatable harness that compares new speech models (Whisper family first, engine
    and model kept swappable) on word error rate, hallucinations, language identification, speed and memory, using only
    generated or openly licensed speech. Recordings of the maintainers' own voices are never uploaded or published.
-3. **In-car validation** (moved back on 2026-10-26; it needs the real car). Headset button alongside a music app, Android Auto on a real head unit, car hands-free
-   microphone, speech-check tuning for road noise, a guard against repetition loops in transcripts.
-4. **Colour themes (for fun, last): built, to be released.** Extra schemes next to the system light and dark theme and dynamic
+3. **In-car validation, remaining part** (it needs the real car). Android Auto on a real head unit is validated (2026-10-29 to 2026-11-02, fixes in
+   0.6.0 and 0.7.0): in the test car the head unit takes the audio back right after the hands-free link opens, so notes carry on with the
+   phone's microphone, and since 0.7.0 the app learns that for a device and starts with the phone's microphone at once. Still open:
+   the headset button alongside a music app, speech-check tuning and accuracy with road noise, and a guard against repetition loops in transcripts.
+4. **Colour themes (for fun, last): released in 0.7.0.** Extra schemes next to the system light and dark theme and dynamic
    colour: Paper, high contrast, "Matrix" and "Dracula". Chosen under *Appearance* in the menu, with the default staying
    "follow the system". Tried on a phone on 2026-10-28 (all themes on the main screens, large font, one theme in landscape).
    A later idea of **low priority**: a **Custom** theme where you enter your own HEX colours (see [THEMES.md](THEMES.md)).
@@ -93,5 +95,6 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
 - Search covers the current text of a note, not its older versions or the Markdown file it was appended to.
 - Only tested on one phone model; CPU variants without i8mm/fp16/dotprod are verified to work but are slower.
 - The widget and tile "add" buttons, voice start in Android Auto and the daily cleanup job's schedule are untested.
-- The first recording from Android Auto in a real car (2026-10-28) ended after a fraction of a second: the car took the audio
-  focus away and the note stopped. The fix is on its way and has to be tried in the car again.
+- Recording from Android Auto uses the phone's microphone in the one car it was tried in (the head unit takes the Bluetooth audio
+  back about half a second after the link opens, and the radio resumes). How well a car's own microphone works, or whether another
+  car holds on to it, is unknown; the app only learns, per device, to stop trying a microphone that does not hold.

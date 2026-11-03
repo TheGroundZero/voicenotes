@@ -43,9 +43,11 @@ adb shell "run-as be.sequr.voicenotes sh -c 'mkdir -p files/models && cp /data/l
 
 ## Testing on a phone
 
-Enable *Wireless debugging* (or USB debugging) and `adb install -r app/build/outputs/apk/debug/app-debug.apk`. To try a
-shrunk release build without touching the real app, use `./gradlew assembleReleaseCheck`: it installs next to it as
-`be.sequr.voicenotes.releasecheck` with its own data. Android
+Enable *Wireless debugging* (or USB debugging) and `adb install -r app/build/outputs/apk/debug/app-debug.apk`. To try the
+release configuration without touching the real app, use `./gradlew assembleReleaseCheck`: it installs next to it as
+`be.sequr.voicenotes.releasecheck` with its own data. It is debuggable (so `adb` and `run-as` work), which means Gradle warns
+that it is "both debuggable and minified": resources and unused code are still shrunk, but the code is not optimised or
+obfuscated as in the signed release, so a problem that only appears with full R8 shows up only in a release. Android
 Auto can be tried without a car with the Desktop Head Unit: `WITH_DHU=yes scripts/setup-toolchain.sh`, then
 `scripts/dhu.sh start` (see the comments in that script for the phone-side steps).
 

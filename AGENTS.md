@@ -29,7 +29,7 @@ scripts/check.sh --light          # seconds, needs no Android tools: licences, s
 ./gradlew testDebugUnitTest --tests '*DownloadPolicyTest*'   # one test class
 scripts/check.sh                  # the whole gate, a few minutes: also the C++ core tests (g++), Android lint, all unit tests, the privacy guards
 ./gradlew assembleDebug           # a debug APK
-./gradlew assembleReleaseCheck    # a release-like build that installs next to a real install (be.sequr.voicenotes.releasecheck)
+./gradlew assembleReleaseCheck    # debuggable release configuration, installs next to a real install (be.sequr.voicenotes.releasecheck); not fully R8-minified
 ```
 
 The app has JVM unit tests only (`app/src/test`); the benchmark code has Python tests and one C++ test (`benchmark/tests`). Anything that touches recording, Bluetooth, the foreground services or Android Auto can

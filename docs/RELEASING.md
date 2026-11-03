@@ -59,9 +59,12 @@ scripts/check.sh
 ./gradlew assembleRelease          # app/build/outputs/apk/release/
 ```
 
-To try a release build on a phone without replacing the real app, use `./gradlew assembleReleaseCheck`: it is the same
-shrunk build under the application ID `be.sequr.voicenotes.releasecheck`, signed with the debug key, installed next to the
-real app with its own data.
+To try the release configuration on a phone without replacing the real app, use `./gradlew assembleReleaseCheck`: it has
+the application ID `be.sequr.voicenotes.releasecheck`, is signed with the debug key and installs next to the real app with
+its own data. It is **not** the same build as the release: it is debuggable (for `adb` and `run-as`), so R8 shrinks resources
+and unused code but does not optimise or obfuscate (in one local build, 62 of 6,294 classes were renamed, against 3,343 of 3,430
+in the release build). Gradle's warning "both debuggable and minified" says exactly that. Only the signed release exercises full R8, so
+look at the released APK on a phone after a release that touches JNI, reflection or keep rules.
 
 ## Publishing
 

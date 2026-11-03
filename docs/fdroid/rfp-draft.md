@@ -76,7 +76,7 @@ submodule. The build uses OpenJDK 21 and Gradle 8.11.1 (F-Droid removes every ch
 - **The built APK is byte-identical to our own unsigned 0.6.0 build:** both have SHA-256 `40d95a437ff5e251436e939093a38df9982b1adb287a379d6627eb3b99603da5`
   (6,121,837 bytes), which `scripts/verify-reproducible.sh` also produced twice on a development machine.
 - **Warnings seen:** F-Droid's note that it passes the NDK location the deprecated way (their tooling, 19 times), and Gradle's note that
-  our `releaseCheck` build type is both debuggable and minified (intended, it is only for trying a release on a phone).
+  our `releaseCheck` build type is both debuggable and minified (intended: it is only for trying the release configuration on a phone, and Gradle says it then skips the code optimisation; the F-Droid build is the plain release).
 
 ## The request (text to post in the fdroiddata submission queue)
 

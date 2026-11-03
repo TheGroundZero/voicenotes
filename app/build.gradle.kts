@@ -59,13 +59,15 @@ android {
             vcsInfo.include = false // the git commit would otherwise be stamped into the APK, which differs between clones
             if (keystoreProperties.exists()) signingConfig = signingConfigs.getByName("release")
         }
-        // The release build (code and resource shrinking on) installed next to the real app under its own ID and signed
-        // with the debug key, to try a release on a phone without replacing the real app or its data.
+        // The release configuration installed next to the real app under its own ID and signed with the debug key, to try
+        // a build on a phone without replacing the real app or its data. Because it is debuggable, AGP turns the code
+        // optimisation and obfuscation off (it warns about that on every build); resource shrinking and the removal of
+        // unused code still run. Only the signed release is fully minified.
         create("releaseCheck") {
             initWith(getByName("release"))
             applicationIdSuffix = ".releasecheck"
             signingConfig = signingConfigs.getByName("debug")
-            isDebuggable = true // only so adb can copy a model into it; shrinking and optimisation are unchanged
+            isDebuggable = true // so adb can copy a model into it and run-as can read its data; this is why R8 does not optimise or obfuscate it
             matchingFallbacks += "release"
         }
     }

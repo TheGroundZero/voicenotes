@@ -40,7 +40,8 @@ There is no app store yet (F-Droid is being looked into). Two ways:
 
 Every release is signed with the same key, so updates install over the previous version. Its certificate fingerprint
 (SHA-256) is `2E:17:59:6E:99:B8:8F:97:0F:FF:56:42:3D:B2:86:44:90:FB:20:88:CF:EC:BB:E8:04:25:5B:88:C4:F1:5E:1E`; check it with
-`apksigner verify --print-certs`. A release can also be rebuilt from this source and compared byte for byte
+`apksigner verify --print-certs`, or with an app such as [AppVerifier](https://github.com/soupslurpr/AppVerifier)
+(package `be.sequr.voicenotes` plus this fingerprint). A release can also be rebuilt from this source and compared byte for byte
 ([docs/RELEASING.md](docs/RELEASING.md)). Make a backup (menu → *Backup & restore*) before updating if the notes matter to you.
 
 ## What it does

@@ -55,6 +55,24 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
    "follow the system". Tried on a phone on 2026-10-28 (all themes on the main screens, large font, one theme in landscape).
    A later idea of **low priority**: a **Custom** theme where you enter your own HEX colours (see [THEMES.md](THEMES.md)).
    Design and the measured contrast of each palette: [THEMES.md](THEMES.md). The set: Light, Dark, Paper, High contrast (follows the system), Matrix, Dracula.
+5. **Accrescent** (an app store for GrapheneOS and other privacy-minded phones). Checked on 2026-11-03 against Accrescent's published
+   [app requirements](https://accrescent.app/docs/guide/appendix/requirements/): release 0.7.0 meets every automated and manual check
+   (signed with a release key, signature scheme v2, 64-bit native code only, target SDK 36, not debuggable, no self-updater, no
+   accessibility, VPN or input-method service; `RECORD_AUDIO` is on their list of permissions that get a manual review). What is left:
+   (1) **a developer account:** the console takes only allowlisted GitHub logins and was not accepting new requests at the time, so ask
+   again later; (2) **a bundletool copy of each release:** Accrescent wants an APK set built with Google's `bundletool`, not our single
+   APK, so the release workflow needs a step that builds an app bundle and an APK set signed with the same key (same certificate
+   fingerprint as the APK, to be checked) and attaches it to the release; (3) **domain verification:** the app ID `be.sequr.voicenotes`
+   belongs to `sequr.be`, so a TXT record `_accverify.sequr.be` with the code they email; (4) the store listing and the 512 x 512 icon
+   (the icon exists); (5) probably an upload to their console for every release (not confirmed). Their list is not exhaustive and can
+   change, so read it again when the account exists.
+6. **A documentation site at `voicenotes.sequr.be`.** A small, static site for people who do not read a repository: what the app
+   does, how to install it (Obtainium, F-Droid and Accrescent once they exist, by hand), how to check the signature, privacy, the
+   Android Auto and Bluetooth notes, backup, and the build instructions. Hosting to decide between Tangled's own static sites (if it
+   offers them) and GitHub Pages from the mirror; either way the pages come from files in this repository (the existing `docs/`, `README.md`
+   and `PRIVACY.md` stay the single source) and are built by a workflow, with a DNS record for the subdomain. Rules: no analytics, no
+   cookies, no third-party fonts, scripts or embeds (it must keep the privacy promise too); screenshots show invented notes only; the
+   page that states the signing fingerprint must stay in step with `README.md`.
 
 ## Known gaps
 

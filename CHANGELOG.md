@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-03
+
 ### Added
 
 - **The phone learns which Bluetooth microphones do not hold.** Some car head units take the audio back about a second after the

@@ -24,11 +24,12 @@ class ModelDownloader(private val context: Context) {
 
     fun download(spec: ModelSpec, onProgress: (done: Long, total: Long) -> Unit, isCancelled: () -> Boolean): Result {
         val target = ModelStore.targetFor(context, spec)
-        val part = File(target.parentFile, "${spec.fileName}.part")
+        val dir = target.parentFile ?: return Result.Failed("The models folder is not available")
+        val part = File(dir, "${spec.fileName}.part")
         try {
             var have = part.takeIf { it.exists() }?.length() ?: 0L
             if (have > spec.sizeBytes) { part.delete(); have = 0 }
-            if (spec.sizeBytes - have > target.parentFile.usableSpace) {
+            if (spec.sizeBytes - have > dir.usableSpace) {
                 return Result.Failed("Not enough free storage (needs ${(spec.sizeBytes - have) / 1_000_000} MB)")
             }
             if (have < spec.sizeBytes) {

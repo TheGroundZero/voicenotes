@@ -10,7 +10,7 @@ object Settings {
     val supportedLanguages = listOf("en", "nl", "de", "fr", "es", "it", "pt", "sv", "da", "no", "fi", "pl")
 
     fun languageName(code: String): String =
-        if (code == Transcriber.AUTO) "Auto" else Locale(code).getDisplayLanguage(Locale.ENGLISH).ifBlank { code.uppercase() }
+        if (code == Transcriber.AUTO) "Auto" else Locale.forLanguageTag(code).getDisplayLanguage(Locale.ENGLISH).ifBlank { code.uppercase() }
 
     private fun prefs(context: Context) = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 

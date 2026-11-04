@@ -11,14 +11,15 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
 
 ## Design rules
 
-- **Private by default.** No analytics, no accounts, no cloud. The only network use is downloading a speech model (and the small speech-check model) when
-  the user asks for it (HTTPS, pinned revision, SHA-256 checked). Only `ModelDownloader.kt` may use network APIs, and the
+- **Private by default.** No analytics, no accounts, no cloud. The only network use is downloading a speech model (and the small speech-check model)
+  when the user asks for it (HTTPS, pinned revision, SHA-256 checked). Only `ModelDownloader.kt` may use network APIs, and the
   build fails otherwise. Models can also be imported from a file, so the app works with network access revoked.
 - **No Google services.** Built for GrapheneOS and plain AOSP; no Play Services, no tracker libraries (checked by the
   build).
 - **Never lose a note.** Audio is saved before transcription; a failed transcription keeps the audio.
 - **Extensible.** Triggers and transcription engines are separate extension points.
-- **Reproducible and verifiable.** Pinned toolchain and dependencies; a clean local build and the CI build of every release (v0.1.0 to v0.7.0) are byte-identical, and F-Droid's own build of v0.6.0 and v0.7.0 matches the signed release.
+- **Reproducible and verifiable.** Pinned toolchain and dependencies; a clean local build and the CI build of every release (v0.1.0 to v0.7.0)
+  are byte-identical, and F-Droid's own build of v0.6.0 and v0.7.0 matches the signed release.
 
 ## Done
 
@@ -31,7 +32,8 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
   allowed); optional automatic removal of old recordings.
 - Share and export: share sheet, Markdown export, append to a user-chosen file.
 - Labels and one search bar (words search the text, `label:name` the labels only; version 0.3.0).
-- Target SDK 36 (Android 16): the toolchain moved to Android Gradle Plugin 8.9.3 and Gradle 8.11.1, and recording, the headset-button service, model downloads, background transcription jobs and back navigation were checked on a phone (version 0.5.0).
+- Target SDK 36 (Android 16): the toolchain moved to Android Gradle Plugin 8.9.3 and Gradle 8.11.1, and recording, the headset-button service, 
+  model downloads, background transcription jobs and back navigation were checked on a phone (version 0.5.0).
 - Sorting: newest or oldest first, remembered, with a header for each day (version 0.4.0).
 - Backup and restore (version 0.2.0): one file, optionally encrypted, merge or replace, checked before and after ([BACKUP.md](BACKUP.md)).
 - Release readiness: GPL-3.0-or-later with REUSE metadata, pinned toolchain script, dependency verification, a check
@@ -45,7 +47,8 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
    The policy asks for three months of active development, which the project reaches on 2027-01-23; until then the request waits
    (readiness checklist and request text: [fdroid/rfp-draft.md](fdroid/rfp-draft.md)). The other conditions are met: recording from
    Android Auto is validated in a real car, and F-Droid's own tools (`lint`, `readmeta`, `checkupdates`, `build`) pass on the recipe.
-2. **Automated model benchmarking** (design and progress: [BENCHMARK.md](BENCHMARK.md); the decision rule is written down before any result; steps 1 and 2 of 5 are done). A repeatable harness that compares new speech models (Whisper family first, engine
+2. **Automated model benchmarking** (design and progress: [BENCHMARK.md](BENCHMARK.md); the decision rule is written down before any result; 
+   steps 1 and 2 of 5 are done). A repeatable harness that compares new speech models (Whisper family first, engine
    and model kept swappable) on word error rate, hallucinations, language identification, speed and memory, using only
    generated or openly licensed speech. Recordings of the maintainers' own voices are never uploaded or published.
 3. **In-car validation, remaining part** (it needs the real car). Android Auto on a real head unit is validated (2026-10-29 to 2026-11-02, fixes in
@@ -56,7 +59,8 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
    colour: Paper, high contrast, "Matrix" and "Dracula". Chosen under *Appearance* in the menu, with the default staying
    "follow the system". Tried on a phone on 2026-10-28 (all themes on the main screens, large font, one theme in landscape).
    A later idea of **low priority**: a **Custom** theme where you enter your own HEX colours (see [THEMES.md](THEMES.md)).
-   Design and the measured contrast of each palette: [THEMES.md](THEMES.md). The set: Light, Dark, Paper, High contrast (follows the system), Matrix, Dracula.
+   Design and the measured contrast of each palette: [THEMES.md](THEMES.md). The set: Light, Dark, Paper, High contrast (follows the system), 
+   Matrix, Dracula.
 5. **Accrescent** (an app store for GrapheneOS and other privacy-minded phones). Checked on 2026-11-03 against Accrescent's published
    [app requirements](https://accrescent.app/docs/guide/appendix/requirements/): release 0.7.0 meets every automated and manual check
    (signed with a release key, signature scheme v2, 64-bit native code only, target SDK 36, not debuggable, no self-updater, no

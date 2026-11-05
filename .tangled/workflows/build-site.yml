@@ -10,15 +10,11 @@ clone:
 
 dependencies:
   nixpkgs:
-    - nodejs_latest
     - git
     - findutils
+    - pandoc
 
 steps:
-  - name: "Install pandoc"
-    command: |
-      npm install -g pandoc
-
   - name: "Ensure output directory exists"
     command: |
       mkdir -p docs/website/html

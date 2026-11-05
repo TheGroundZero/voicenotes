@@ -1,0 +1,40 @@
+when:
+  - event: ["push", "manual"]
+    branch: ["main"]
+
+engine: nixery
+
+clone:
+  depth: 1
+  submodules: false
+
+dependencies:
+  nixpkgs:
+    - nodejs_latest
+    - git
+
+steps:
+  - name: "Install pandoc"
+    command: |
+      npm install -g pandoc
+
+  - name: "Ensure output directory exists"
+    command: |
+      mkdir -p docs/website/html
+  
+  - name: "Convert markdown to html"
+    command: |
+      find docs/website -name '*.md' | while read -r file; do
+        base_name=$(basename "$file" .md)
+        pandoc -s -t html -o "docs/website/html/$base_name.html" "$file"
+      done
+  
+  - name: "Copy the screenshots"
+    command: |
+      cp -r docs/website/screenshots docs/website/html/
+
+  - name: "Commit generated HTML files"
+    command: |
+      git add docs/website/html/*
+      git commit -m "Generated HTML files from Markdown" || echo "No changes to commit"
+      git push || echo "Nothing pushed"

@@ -12,7 +12,7 @@ dependencies:
   nixpkgs:
     - nodejs_latest
     - git
-    - find
+    - findutils
 
 steps:
   - name: "Install pandoc"

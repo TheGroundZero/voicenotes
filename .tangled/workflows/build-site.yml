@@ -12,6 +12,7 @@ dependencies:
   nixpkgs:
     - nodejs_latest
     - git
+    - find
 
 steps:
   - name: "Install pandoc"
@@ -24,6 +25,7 @@ steps:
   
   - name: "Convert markdown to html"
     command: |
+      set -eu
       find docs/website -name '*.md' | while read -r file; do
         base_name=$(basename "$file" .md)
         pandoc -s -t html -o "docs/website/html/$base_name.html" "$file"
@@ -35,6 +37,8 @@ steps:
 
   - name: "Commit generated HTML files"
     command: |
+      git config --global user.email "bot@tangled.org"
+      git config --global user.name "build"
       git add docs/website/html/*
       git commit -m "Generated HTML files from Markdown" || echo "No changes to commit"
-      git push || echo "Nothing pushed"
+      git push origin HEAD:main || echo "Nothing pushed"

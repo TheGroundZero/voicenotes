@@ -60,6 +60,10 @@ only be tried on a real phone (or the Desktop Head Unit, `scripts/dhu.sh`): say 
 - Small commits, [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`fix(models): ...`), on a branch named
   `feat/...`, `fix/...` or `docs/...`. `main` only changes through a pull request on Tangled
   (<https://tangled.org/sequr.be/voicenotes>); the GitHub repository is a read-only mirror.
+- **Review before committing.** Before every commit, critically review the changes yourself, as if someone else wrote them: correctness,
+  edge cases, whether the tests actually cover the change, and no unrelated edits. Fix whatever you find *before* committing, and tell the
+  user what you found and fixed. When in doubt, get a second opinion from a fresh subagent (a new agent has no context confidence to
+  defend). Anything you could not test stays mentioned in the commit message.
 - Use the `tangled` CLI to interact with the Tangled repository (issues, pull requests). Agent skills are provided; the manpage is at
   <https://cli.tangled.org/>.
 - Pushing more commits (or force-pushing) to a branch does not update an open pull request on Tangled: the author has to press

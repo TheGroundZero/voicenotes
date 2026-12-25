@@ -69,14 +69,42 @@ only be tried on a real phone (or the Desktop Head Unit, `scripts/dhu.sh`): say 
 
 Avoid layouts that look generated. Specific rules:
 
-- **No colored left borders** on titles or rows unless they need to stand out.
-- **Delete extra text** — no unnecessary subtitles or explainers.
-- **Never nest modals.**
-- **Write plain copy.**
-- **Badges are for exceptions** — not every status needs a badge.
-- **No layout shift** — elements should not jump around when state changes.
-- **Make the full row clickable** — you don't always need a dedicated button.
-- **Use one skeleton** — a single loading placeholder, not multiple competing ones.
+**Text and copy:**
+
+- Write plain copy. No slogans, cute headings, or "X, not Y" phrasing.
+- Delete extra text — no unnecessary subtitles or explainers; put secondary explanations in tooltips.
+- Buttons name the exact action (e.g. "Record a note", not "Submit").
+- No eyebrow labels, zero-padded numbering, or all caps.
+- Avoid unusual or decorative characters (¶, §, ·, |) in headings or lists.
+- Don't invent placeholder metrics or stats. Show real data.
+- Use one term per concept across all screens.
+
+**Visual design:**
+
+- No glows, gradients, pulsing dots, or decorative icons.
+- Emoji are not icons — use a consistent icon set.
+- No colored left borders on titles or rows unless they need to stand out.
+- Badges are for exceptions — not every status needs a badge.
+- Use color only for meaning; build hierarchy with type size and weight first.
+- Use fewer font sizes.
+- Use monospace only for literal machine text (IDs, commands).
+
+**Layout:**
+
+- No layout shift — reserve space for loading and state changes.
+- Never nest modals.
+- Make the full row clickable — you don't always need a dedicated button.
+- Use one skeleton that matches the final layout.
+- Fix or hide the default scrollbar on inner lists.
+- Use the proximity principle: related items sit close, larger gaps between groups.
+- Put each control next to the thing it changes.
+- Give each view one dominant element. Pick one alignment per section.
+- Align items exactly; give sibling controls the same size.
+- Use one filled primary button per view.
+
+**Consistency:**
+
+- Reuse existing components; apply changes to all sibling screens.
 
 ## Habits that avoid mistakes
 

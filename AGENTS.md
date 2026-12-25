@@ -60,8 +60,23 @@ only be tried on a real phone (or the Desktop Head Unit, `scripts/dhu.sh`): say 
 - Small commits, [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`fix(models): ...`), on a branch named
   `feat/...`, `fix/...` or `docs/...`. `main` only changes through a pull request on Tangled
   (<https://tangled.org/sequr.be/voicenotes>); the GitHub repository is a read-only mirror.
+- Use the `tangled` CLI to interact with the Tangled repository (issues, pull requests). Agent skills are provided; the manpage is at
+  <https://cli.tangled.org/>.
 - Pushing more commits (or force-pushing) to a branch does not update an open pull request on Tangled: the author has to press
   *Resubmit*, and a merged pull request cannot take later commits (open a new one).
+
+## UI design
+
+Avoid layouts that look generated. Specific rules:
+
+- **No colored left borders** on titles or rows unless they need to stand out.
+- **Delete extra text** — no unnecessary subtitles or explainers.
+- **Never nest modals.**
+- **Write plain copy.**
+- **Badges are for exceptions** — not every status needs a badge.
+- **No layout shift** — elements should not jump around when state changes.
+- **Make the full row clickable** — you don't always need a dedicated button.
+- **Use one skeleton** — a single loading placeholder, not multiple competing ones.
 
 ## Habits that avoid mistakes
 

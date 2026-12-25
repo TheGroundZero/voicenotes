@@ -14,6 +14,7 @@ local.properties
 .idea/
 *.iml
 .DS_Store
+.vscode/
 
 # Large downloaded files: speech models (see docs/BUILDING.md) and benchmark caches
 models/

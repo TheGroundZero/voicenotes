@@ -80,6 +80,56 @@ against. Build and release instructions are in [BUILDING.md](BUILDING.md) and [R
    cookies, no third-party fonts, scripts or embeds (it must keep the privacy promise too); screenshots show invented notes only; the
    page that states the signing fingerprint must stay in step with `README.md`.
 
+## Code health
+
+Items from a critical review of the codebase (2026-12-25). These are technical debt and improvement opportunities,
+not user-facing features. Priority order: correctness first, then testing, then architecture, then security, then performance.
+
+### Correctness and safety
+
+- **WAV memory loading.** `WhisperTranscriber.readSamples` loads the entire WAV file into memory as bytes, then converts
+  to floats (~57 MB for a 10-minute note). Stream or memory-map instead.
+- **Native error conflation.** `speech_seconds` in `whisper_core.cpp` returns `-1` (error) and `0` (no speech); the caller
+  treats both as "no speech found." Use a distinct error sentinel or `std::optional<float>`.
+- **Backup restore TOCTOU.** `BackupManager.restore` checks `activeCount()` before the transaction, leaving a race window.
+  Move the check inside `db.runInTransaction`.
+- **No boot receiver.** After reboot, WAITING notes and the headset-button service need the app opened once. Add a
+  `BootReceiver` to reschedule jobs and restore services.
+
+### Testing gaps
+
+- **No tests for `TranscriptionRunner`.** Extract pure decision logic (status transitions, first-transcript detection)
+  into a testable object.
+- **`BatteryPolicy` edge cases untested.** Add tests for boundary conditions (exactly 15%, 25%, charging transitions).
+- **`ModelStore` untested.** Add tests for `resolve`, `importFrom` (with synthetic files), `customId` naming.
+- **`SearchQuery` edge cases.** Add tests for malformed queries, unicode, empty labels.
+
+### Architecture and maintainability
+
+- **`RecordingService` is a god object** (326 lines). Extract `AudioFocusManager`, `TranscriptionQueue`, and
+  `NotificationBuilder`; keep the service as a thin coordinator.
+- **`Settings` is a dumping ground** (127 lines). Split into `UserPreferences` and `TransientState` (`batteryLow`,
+  `inflightNote`). Keep `Settings` as a facade.
+- **Threading model unclear.** Multiple executors (`Io.executor`, `worker`) with no clear ownership. Document which
+  thread does what at each executor declaration.
+- **`NotesScreen` is 669 lines** with no tests. Extract sub-composables: `NoteCard`, `NoteDetails`, `SearchBar`,
+  `RecordButton`.
+
+### Security hardening
+
+- **Redirect validation in `ModelDownloader`.** Host checking on redirects could be bypassed with crafted domains.
+  Use strict host matching.
+- **`verifyNetworkIsolation` can be bypassed.** String matching misses reflection-based network access. Consider a lint
+  rule or additional checks for `Class.forName`, `Method.invoke`.
+- **Backup salt is 16 bytes.** Acceptable but could be 32 bytes for a larger security margin.
+
+### Performance
+
+- **Model loaded on every transcription.** `WhisperTranscriber` is created fresh each time. Cache the instance and
+  reload only when the model changes.
+- **Partial download files can bloat.** `.part` files grow large if downloads are interrupted repeatedly. Add a retry
+  limit or periodic cleanup.
+
 ## Known gaps
 
 - The home-screen widget does not follow a colour theme chosen in the app (low priority; see [THEMES.md](THEMES.md)).

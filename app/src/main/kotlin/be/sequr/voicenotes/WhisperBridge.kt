@@ -24,8 +24,9 @@ object WhisperBridge {
     /**
      * The whole transcription of one note in native code (shared with the benchmark tool): speech check (skipped when
      * [vadModelPath] is null), window sizing, language detection among [preferred], beam search. [language] is a code or
-     * "auto". Returns a JSON object as UTF-8 bytes, see vn_result.h.
+     * "auto". [wavPath] is the absolute path to a 16 kHz mono PCM16 WAV file, read by the native code so the samples
+     * are never held in the Kotlin heap. Returns a JSON object as UTF-8 bytes, see vn_result.h.
      */
-    external fun nativeTranscribeNote(handle: Long, samples: FloatArray, language: String, preferred: Array<String>, vadModelPath: String?, threads: Int): ByteArray
+    external fun nativeTranscribeNote(handle: Long, wavPath: String, language: String, preferred: Array<String>, vadModelPath: String?, threads: Int): ByteArray
     external fun nativeFree(handle: Long)
 }

@@ -132,23 +132,33 @@ Java_be_sequr_voicenotes_WhisperBridge_nativeLoadBackends(JNIEnv *env, jobject, 
     order.push_back("android_armv8.0_1");
 
     const char *base = env->GetStringUTFChars(dir, nullptr);
+    if (base == nullptr) {
+        env->ThrowNew(env->FindClass("java/lang/OutOfMemoryError"), "GetStringUTFChars failed");
+        return;
+    }
+    const std::string baseDir(base);
+    env->ReleaseStringUTFChars(dir, base);
     for (const char *variant : order) {
-        const std::string path = std::string(base) + "/libggml-cpu-" + variant + ".so";
+        const std::string path = baseDir + "/libggml-cpu-" + variant + ".so";
         if (ggml_backend_load(path.c_str()) != nullptr) {
             __android_log_print(ANDROID_LOG_INFO, "voicenotes", "CPU backend: %s", variant);
             break;
         }
     }
-    env->ReleaseStringUTFChars(dir, base);
 }
 
 JNIEXPORT jlong JNICALL
 Java_be_sequr_voicenotes_WhisperBridge_nativeInit(JNIEnv *env, jobject, jstring modelPath) {
-    const char *path = env->GetStringUTFChars(modelPath, nullptr);
+    const char *path_chars = env->GetStringUTFChars(modelPath, nullptr);
+    if (path_chars == nullptr) {
+        env->ThrowNew(env->FindClass("java/lang/OutOfMemoryError"), "GetStringUTFChars failed");
+        return 0;
+    }
+    const std::string path(path_chars);
+    env->ReleaseStringUTFChars(modelPath, path_chars);
     whisper_context_params params = whisper_context_default_params();
     params.use_gpu = false;
-    whisper_context *ctx = whisper_init_from_file_with_params(path, params);
-    env->ReleaseStringUTFChars(modelPath, path);
+    whisper_context *ctx = whisper_init_from_file_with_params(path.c_str(), params);
     return reinterpret_cast<jlong>(ctx);
 }
 

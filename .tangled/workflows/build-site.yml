@@ -1,8 +1,9 @@
 # Generates the website HTML from docs/website/*.md and commits it back to main. Pushes go straight to
 # main on purpose (a pull request would slow down every documentation edit); the run that the bot's own
 # commit triggers finds no changes and does nothing. Authentication uses SSH with a dedicated CI key:
-# the pipeline secret TANGLED_SITE_SSH_KEY holds the base64-encoded private half of a keypair whose
-# public half is registered on the Tangled account, and the knot's host key is pinned.
+# the pipeline secret TANGLED_SITE_SSH_KEY holds the gzip+base64-encoded private half of a post-quantum
+# mldsa44-ed25519 keypair whose public half is registered on the Tangled account, and the knot's host
+# key is pinned.
 when:
   - event: ["push", "manual"]
     branch: ["main"]
@@ -49,8 +50,9 @@ steps:
       id -un > /dev/null 2>&1 || echo "root:x:$(id -u):$(id -g):root:$HOME:/bin/bash" >> /etc/passwd
       umask 077
       mkdir -p "$HOME/.ssh"
-      # The secret holds the base64-encoded private key, so line breaks cannot be mangled in transit.
-      printf '%s' "$TANGLED_SITE_SSH_KEY" | base64 -d > "$HOME/.ssh/id"
+      # The secret holds the gzip+base64-encoded private key: the ML-DSA key is too large for the
+      # 4096-byte secret limit raw or base64-only, and the encoding keeps line breaks intact in transit.
+      printf '%s' "$TANGLED_SITE_SSH_KEY" | base64 -d | gunzip > "$HOME/.ssh/id"
       ssh-keygen -y -f "$HOME/.ssh/id" > /dev/null
       # Pin the host key, so the push does not trust the network blindly.
       echo "tangled.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII2UShEm/FFPmYZUizaPnIqOJuynoCQpcLhl5PPHd02n" > "$HOME/.ssh/known_hosts"

@@ -168,6 +168,12 @@ object BackupManager {
             val labels = Labels(db)
             db.runInTransaction {
                 if (replace) {
+                    // Re-check inside the transaction: a note may have started recording or transcribing
+                    // between the early check and this point. Also check the in-memory recording flag,
+                    // because the note row is inserted asynchronously and may not be in the database yet.
+                    if (dao.activeCount() > 0 || RecordingService.recording.value) {
+                        throw IOException("A note is being recorded or transcribed. Wait until that has finished, then try again.")
+                    }
                     dao.deleteAll()
                     dao.deleteAllLabels()
                 }

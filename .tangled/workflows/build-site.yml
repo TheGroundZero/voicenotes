@@ -8,18 +8,20 @@ when:
   - event: ["push", "manual"]
     branch: ["main"]
 
-engine: nixery
+engine: microvm
+image: nixos
 
 clone:
   depth: 1
   submodules: false
 
 dependencies:
-  nixpkgs:
-    - git
-    - findutils
-    - pandoc
-    - openssh
+  - git
+  - findutils
+  - pandoc
+  # The spindle's nixery image pins an old nixpkgs whose openssh cannot read ML-DSA keys; the microvm
+  # engine takes this one from nixos-unstable instead (OpenSSH 10.x supports mldsa44-ed25519).
+  - github:nixos/nixpkgs/nixos-unstable#openssh
 
 steps:
   - name: "Convert markdown to html"

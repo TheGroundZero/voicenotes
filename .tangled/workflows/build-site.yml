@@ -20,7 +20,7 @@ steps:
       set -eu
       find docs/website -name '*.md' | while read -r file; do
         base_name=$(basename "$file" .md)
-        pandoc -s --template=docs/website/template.html \
+        pandoc -s --data-dir=docs/website --template=template.html \
           --metadata pagetitle="$base_name" \
           -o "docs/website/$base_name.html" "$file"
       done

@@ -20,7 +20,9 @@ steps:
       set -eu
       find docs/website -name '*.md' | while read -r file; do
         base_name=$(basename "$file" .md)
-        pandoc -s -t html -o "docs/website/$base_name.html" "$file"
+        pandoc -s --template=docs/website/template.html \
+          --metadata pagetitle="$base_name" \
+          -o "docs/website/$base_name.html" "$file"
       done
   
   - name: "Verify HTML files were generated"
@@ -31,3 +33,11 @@ steps:
         [ -f "$html" ] || { echo "Missing: $html"; exit 1; }
       done
       echo "All HTML files generated successfully"
+  
+  - name: "Commit generated HTML files"
+    command: |
+      git config --global user.email "bot@tangled.org"
+      git config --global user.name "build"
+      git add docs/website/*.html
+      git commit -m "Generated HTML files from Markdown" || echo "No changes to commit"
+      git push origin HEAD:main || echo "Nothing pushed"

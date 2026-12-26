@@ -1,9 +1,10 @@
 # Generates the website HTML from docs/website/*.md and commits it back to main. Pushes go straight to
 # main on purpose (a pull request would slow down every documentation edit); the run that the bot's own
 # commit triggers finds no changes and does nothing. Authentication uses the tangled CLI, which is not in
-# nixpkgs: the pipeline bootstraps Node and the CLI bundle, signs in with the pipeline secrets TANGLED_HANDLE
-# and TANGLED_APP_PASSWORD (an app password from the PDS settings), and pushes with a short-lived token
-# minted by the PDS. A failed push fails the pipeline instead of being swallowed.
+# nixpkgs: the pipeline downloads the CLI bundle (Node comes from the nodejs_26 dependency) and signs in
+# with the pipeline secrets TANGLED_HANDLE and TANGLED_APP_PASSWORD (an app password from the PDS
+# settings), then pushes with a short-lived token minted by the PDS. A failed push fails the pipeline
+# instead of being swallowed.
 when:
   - event: ["push", "manual"]
     branch: ["main"]
@@ -20,8 +21,7 @@ dependencies:
     - findutils
     - pandoc
     - curl
-    - gnutar
-    - xz
+    - nodejs_26
 
 steps:
   - name: "Convert markdown to html"
@@ -48,17 +48,14 @@ steps:
       set -eu
       : "${TANGLED_HANDLE:?set the TANGLED_HANDLE pipeline secret}"
       : "${TANGLED_APP_PASSWORD:?set the TANGLED_APP_PASSWORD pipeline secret}"
-      # The tangled CLI ships as a single nzip bundle that needs Node >= 26.11.1. Download Node when the
-      # image does not provide a new enough one (the same fallback the tangled project's own release
-      # pipeline uses), then sign in with the app password. The session stays in the workspace, which
-      # persists across steps; nothing is written to the operator's own tangled configuration.
+      # The tangled CLI ships as a single nzip bundle that needs Node >= 26.11.1, provided by nixpkgs
+      # as nodejs_26: a nodejs.org tarball cannot run in the Nix-based image (the tangled project's own
+      # release pipeline says the same). Sign in with the app password; the session stays in the
+      # workspace, which persists across steps, and nothing touches the operator's own configuration.
       export TANGLED_INTERACTIVE=never
-      mkdir -p .ci/node
-      if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>26||(a===26&&b>=11)?0:1)' 2>/dev/null; then
-        arch="$(uname -m)"; case "$arch" in x86_64) arch=x64;; aarch64) arch=arm64;; esac
-        curl -fsSL "https://nodejs.org/dist/v26.11.1/node-v26.11.1-linux-$arch.tar.xz" | tar -xJ -C .ci/node --strip-components=1
-      fi
-      export PATH="$PWD/.ci/node/bin:$PATH"
+      node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>26||(a===26&&b>=11)?0:1)' \
+        || { echo "node >= 26.11.1 is required by the tangled CLI; check the nodejs_26 dependency" >&2; exit 1; }
+      mkdir -p .ci
       curl -fsSL -o .ci/tangled.nzip https://blob.pipobscure.com/pipobscure.com/tangled/latest/tangled.nzip
       chmod +x .ci/tangled.nzip
       ./.ci/tangled.nzip --version
@@ -68,7 +65,6 @@ steps:
   - name: "Commit and push generated HTML files"
     command: |
       set -eu
-      export PATH="$PWD/.ci/node/bin:$PATH"
       export TANGLED_CONFIG_DIR="$PWD/.ci/tangled-config"
       export GIT_TERMINAL_PROMPT=0
       git config --global user.email "bot@tangled.org"

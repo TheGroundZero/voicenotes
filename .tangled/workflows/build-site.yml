@@ -29,8 +29,16 @@ steps:
       set -eu
       find docs/website -name '*.md' | while read -r file; do
         base_name=$(basename "$file" .md)
+        # pandoc leaves $title$ empty unless title metadata is given; each page's first heading is its
+        # title. pagetitle stays the file slug because the template uses it for the .md source links.
+        title=
+        while IFS= read -r line; do
+          case "$line" in '# '*) title=${line#\# }; break ;; esac
+        done < "$file"
+        [ -n "$title" ] || title="$base_name"
         pandoc -s --data-dir=docs/website --template=template.html \
           --metadata pagetitle="$base_name" \
+          --metadata title="$title" \
           -o "docs/website/$base_name.html" "$file"
       done
 

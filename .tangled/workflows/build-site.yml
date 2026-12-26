@@ -1,10 +1,8 @@
 # Generates the website HTML from docs/website/*.md and commits it back to main. Pushes go straight to
 # main on purpose (a pull request would slow down every documentation edit); the run that the bot's own
-# commit triggers finds no changes and does nothing. Authentication uses the tangled CLI, which is not in
-# nixpkgs: the pipeline downloads the CLI bundle (Node comes from the nodejs_26 dependency) and signs in
-# with the pipeline secrets TANGLED_HANDLE and TANGLED_APP_PASSWORD (an app password from the PDS
-# settings), then pushes with a short-lived token minted by the PDS. A failed push fails the pipeline
-# instead of being swallowed.
+# commit triggers finds no changes and does nothing. Authentication uses SSH with a dedicated CI key:
+# the pipeline secret TANGLED_SITE_SSH_KEY holds the base64-encoded private half of a keypair whose
+# public half is registered on the Tangled account, and the knot's host key is pinned.
 when:
   - event: ["push", "manual"]
     branch: ["main"]
@@ -20,8 +18,7 @@ dependencies:
     - git
     - findutils
     - pandoc
-    - curl
-    - nodejs_26
+    - openssh
 
 steps:
   - name: "Convert markdown to html"
@@ -43,35 +40,29 @@ steps:
       done
       echo "All HTML files generated successfully"
 
-  - name: "Sign in to Tangled with the app password secret"
+  - name: "Set up the SSH key for pushing"
     command: |
       set -eu
-      : "${TANGLED_HANDLE:?set the TANGLED_HANDLE pipeline secret}"
-      : "${TANGLED_APP_PASSWORD:?set the TANGLED_APP_PASSWORD pipeline secret}"
-      # The tangled CLI ships as a single nzip bundle that needs Node >= 26.11.1, provided by nixpkgs
-      # as nodejs_26: a nodejs.org tarball cannot run in the Nix-based image (the tangled project's own
-      # release pipeline says the same). Sign in with the app password; the session stays in the
-      # workspace, which persists across steps, and nothing touches the operator's own configuration.
-      export TANGLED_INTERACTIVE=never
-      node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>26||(a===26&&b>=11)?0:1)' \
-        || { echo "node >= 26.11.1 is required by the tangled CLI; check the nodejs_26 dependency" >&2; exit 1; }
-      mkdir -p .ci
-      curl -fsSL -o .ci/tangled.nzip https://blob.pipobscure.com/pipobscure.com/tangled/latest/tangled.nzip
-      chmod +x .ci/tangled.nzip
-      ./.ci/tangled.nzip --version
-      export TANGLED_CONFIG_DIR="$PWD/.ci/tangled-config"
-      printf '%s\n' "$TANGLED_APP_PASSWORD" | ./.ci/tangled.nzip auth login --app-password --password-stdin "$TANGLED_HANDLE"
+      : "${TANGLED_SITE_SSH_KEY:?set the TANGLED_SITE_SSH_KEY pipeline secret}"
+      # The container runs as root without a passwd entry, and OpenSSH refuses to start then
+      # ("No user exists for uid"); the same workaround sync-github.yml uses.
+      id -un > /dev/null 2>&1 || echo "root:x:$(id -u):$(id -g):root:$HOME:/bin/bash" >> /etc/passwd
+      umask 077
+      mkdir -p "$HOME/.ssh"
+      # The secret holds the base64-encoded private key, so line breaks cannot be mangled in transit.
+      printf '%s' "$TANGLED_SITE_SSH_KEY" | base64 -d > "$HOME/.ssh/id"
+      ssh-keygen -y -f "$HOME/.ssh/id" > /dev/null
+      # Pin the host key, so the push does not trust the network blindly.
+      echo "tangled.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII2UShEm/FFPmYZUizaPnIqOJuynoCQpcLhl5PPHd02n" > "$HOME/.ssh/known_hosts"
 
   - name: "Commit and push generated HTML files"
     command: |
       set -eu
-      export TANGLED_CONFIG_DIR="$PWD/.ci/tangled-config"
       export GIT_TERMINAL_PROMPT=0
       git config --global user.email "bot@tangled.org"
       git config --global user.name "build"
       git add docs/website/*.html
       git commit -m "Generated HTML files from Markdown" || echo "No changes to commit"
-      # The checkout is detached, so push an explicit refspec. The push token is minted for the knot of
-      # this repository's origin and is valid for a minute; use it immediately.
-      token="$(./.ci/tangled.nzip auth token)"
-      git -c "http.extraHeader=Authorization: Bearer $token" push origin HEAD:main
+      # The checkout is detached, so push an explicit refspec over SSH with the dedicated CI key.
+      export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/id -o IdentitiesOnly=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=yes"
+      git push git@tangled.org:sequr.be/voicenotes.git HEAD:main

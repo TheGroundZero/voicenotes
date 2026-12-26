@@ -9,6 +9,9 @@ build-vn-bench/
 __pycache__/
 *.log
 
+# Generated website HTML (built by .tangled/workflows/build-site.yml)
+docs/website/*.html
+
 # Machine-specific
 local.properties
 .idea/

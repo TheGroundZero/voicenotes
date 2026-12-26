@@ -1,1 +1,1 @@
-[signing-fingerprint]
+2E:17:59:6E:99:B8:8F:97:0F:FF:56:42:3D:B2:86:44:90:FB:20:88:CF:EC:BB:E8:04:25:5B:88:C4:F1:5E:1E
